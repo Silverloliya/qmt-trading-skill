@@ -40,6 +40,7 @@ python skills/qmt-bridge-execution-review/scripts/daily_trade_report.py --host 1
 mkdocs serve -a 127.0.0.1:8001              # 文档站点预览
 mkdocs build -d site/
 streamlit run dashboard/app.py                # 仪表盘 :8501
+qmt-scanner --config config/market_scanner.json # Ubuntu 只读自动盯盘
 python -m pytest tests/ -q                    # 契约测试（无需 QMT）
 python -m ruff format src/ tests/             # 格式化
 python -m ruff check src/ tests/              # lint

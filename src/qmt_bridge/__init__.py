@@ -10,5 +10,15 @@ WebSocket 推送接口，使得任意编程语言或平台都能通过网络访�
 
 from qmt_bridge._version import __version__
 from qmt_bridge.client import QMTClient
+from qmt_bridge.market_engine import MarketEngine, MarketOverview, MarketQuote
+from qmt_bridge.public_market import PublicMarketError, TencentMarketClient
 
-__all__ = ["QMTClient", "__version__"]
+__all__ = [
+    "MarketEngine",
+    "MarketOverview",
+    "MarketQuote",
+    "PublicMarketError",
+    "QMTClient",
+    "TencentMarketClient",
+    "__version__",
+]

@@ -1,0 +1,31 @@
+{
+  "provider": "tencent",
+  "interval_seconds": 60,
+  "market_hours_only": true,
+  "database": "data/market_scanner.db",
+  "symbols": [
+    "000001.SZ",
+    "600519.SH",
+    "000858.SZ",
+    "300750.SZ",
+    "601318.SH",
+    "600036.SH"
+  ],
+  "filters": {
+    "min_price": 2.0,
+    "max_price": 2000.0,
+    "min_change_pct": 1.0,
+    "max_change_pct": 6.0,
+    "min_amount": 100000000
+  },
+  "technical": {
+    "ma_period": 20,
+    "require_above_ma": true,
+    "volume_period": 20,
+    "min_volume_ratio": 1.5,
+    "breakout_period": 20,
+    "require_breakout": true,
+    "history_dividend_type": "front"
+  },
+  "max_technical_candidates": 100
+}

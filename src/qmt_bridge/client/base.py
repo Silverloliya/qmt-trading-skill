@@ -19,17 +19,26 @@ class BaseClient:
     QMT Bridge 服务端的 HTTP 通信。
     """
 
-    def __init__(self, host: str, port: int = 8000, *, api_key: str = ""):
+    def __init__(
+        self,
+        host: str,
+        port: int = 8000,
+        *,
+        api_key: str = "",
+        timeout: float = 15.0,
+    ):
         """初始化客户端连接。
 
         Args:
             host: QMT Bridge 服务端 IP 地址或主机名，如 ``"192.168.1.100"``
             port: 服务端口，默认 8000
             api_key: API Key，交易端点需要认证时必填
+            timeout: HTTP 请求超时秒数，避免 GUI 在 Bridge 异常时无限等待
         """
         self.base_url = f"http://{host}:{port}"
         self.ws_url = f"ws://{host}:{port}"
         self.api_key = api_key
+        self.timeout = timeout
 
     # ------------------------------------------------------------------
     # 内部辅助方法
@@ -67,7 +76,7 @@ class BaseClient:
         else:
             url = f"{self.base_url}{path}"
         req = urllib.request.Request(url, headers=self._headers())
-        with urllib.request.urlopen(req) as resp:
+        with urllib.request.urlopen(req, timeout=self.timeout) as resp:
             return json.loads(resp.read().decode())
 
     def _post(self, path: str, body: dict) -> dict:
@@ -84,7 +93,7 @@ class BaseClient:
         data = json.dumps(body).encode()
         headers = {"Content-Type": "application/json", **self._headers()}
         req = urllib.request.Request(url, data=data, headers=headers)
-        with urllib.request.urlopen(req) as resp:
+        with urllib.request.urlopen(req, timeout=self.timeout) as resp:
             return json.loads(resp.read().decode())
 
     def _delete(self, path: str, params: Optional[dict] = None) -> dict:
@@ -107,7 +116,7 @@ class BaseClient:
         else:
             url = f"{self.base_url}{path}"
         req = urllib.request.Request(url, method="DELETE", headers=self._headers())
-        with urllib.request.urlopen(req) as resp:
+        with urllib.request.urlopen(req, timeout=self.timeout) as resp:
             return json.loads(resp.read().decode())
 
     def _to_dataframes(self, data: dict) -> dict:

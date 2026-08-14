@@ -21,11 +21,16 @@
 git clone https://github.com/atorber/qmt-trading-skill.git
 cd qmt-trading-skill
 
+# 推荐：使用独立环境，避免系统 Python 包影响构建
+python3 -m venv .venv
+source .venv/bin/activate  # Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+
 # 安装服务端（含 WebSocket 支持）
-pip install -e ".[full]"
+python -m pip install -e ".[full]"
 
 # 或者只安装服务端（不含 WebSocket）
-pip install -e ".[server]"
+python -m pip install -e ".[server]"
 ```
 
 如果只需要在远程机器上使用客户端：
@@ -37,6 +42,45 @@ pip install -e .
 # 含 WebSocket 订阅支持
 pip install -e ".[client]"
 ```
+
+### Ubuntu 本机只读行情与 GUI
+
+第一阶段只验证 Market Engine 和 GUI 时，不需要 QMT、Bridge 地址或 API Key：
+
+```bash
+source .venv/bin/activate
+python -m pip install -e ".[dashboard]"
+streamlit run dashboard/app.py
+```
+
+浏览器打开 `http://127.0.0.1:8501`，进入 **Market Dashboard**。侧边栏默认选择
+“Ubuntu 本机行情（只读）”，可获取主要指数、自选股快照以及日线/分钟 K 线。
+
+该模式使用公开网页行情，只用于开发和界面验证，不应作为实盘交易价格源。取得
+Linux xtquant 与接口 Token 后，可以替换行情适配器而不改变 Market Engine 和 GUI。
+
+### 启动自动盯盘扫描器
+
+扫描器必须作为独立进程运行，避免 Streamlit 页面刷新时中断盯盘：
+
+```bash
+source .venv/bin/activate
+qmt-scanner --config config/market_scanner.json
+```
+
+默认每 60 秒执行一次：先用实时快照过滤价格、涨跌幅和成交额，再只对候选股读取
+日 K，检查 MA20、20 日均量倍数与 20 日突破。结果保存到
+`data/market_scanner.db`，在 GUI 的 **股票扫描器** 页面查看。
+常驻模式默认只在工作日 A 股交易时段运行；`--once` 不受时段限制，便于盘后测试。
+
+只执行一轮并退出：
+
+```bash
+qmt-scanner --config config/market_scanner.json --once
+```
+
+股票池和阈值统一在 `config/market_scanner.json` 修改。严格条件下某轮结果为 0
+是正常现象；扫描器不会为了产生结果而放宽规则，也不包含下单代码。
 
 ## 2. 配置
 

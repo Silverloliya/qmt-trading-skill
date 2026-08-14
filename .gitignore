@@ -58,3 +58,4 @@ htmlcov/
 # Documentation build output
 site/
 reports/*
+.venv/

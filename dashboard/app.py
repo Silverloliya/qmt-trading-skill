@@ -16,8 +16,8 @@ render_sidebar()
 st.title("QMT Trading Skill 可视化仪表盘")
 
 st.markdown("""
-**QMT Trading Skill** 包含 **QMT Bridge**（miniQMT / xtquant 的 HTTP/WebSocket API）与 Agent Skills；本仪表盘连接 Bridge 服务，
-让任意设备（Mac、Linux、手机）通过网络访问实时行情、历史数据和交易功能。
+**QMT Trading Skill** 包含 Market Engine、**QMT Bridge** 与 Agent Skills。当前 Ubuntu 第一阶段可直接使用本机只读行情，
+无需启动 Bridge；以后接入 Linux xtquant 或 Windows QMT 时可在侧边栏切换数据源。
 
 本仪表盘提供可视化界面，方便浏览行情数据、管理交易、查看系统状态。
 """)
@@ -27,9 +27,13 @@ st.markdown("---")
 col1, col2, col3 = st.columns(3)
 
 with col1:
-    st.subheader("行情数据")
-    st.markdown("K 线图、实时快照、大盘指数")
+    st.subheader("Market Dashboard")
+    st.markdown("连接状态、主要指数、自选股快照与 K 线")
     st.page_link("pages/1_行情数据.py", label="前往 →")
+
+    st.subheader("股票扫描器")
+    st.markdown("自动盯盘、两阶段过滤、事件记录")
+    st.page_link("pages/8_股票扫描器.py", label="前往 →")
 
     st.subheader("板块管理")
     st.markdown("板块列表、成分股查询")
@@ -67,10 +71,10 @@ if st.session_state.get("connected"):
         c1, c2, c3 = st.columns(3)
         with c1:
             version = client.get_server_version()
-            st.metric("服务端版本", version)
+            st.metric("运行模式", version)
         with c2:
-            xtdata_ver = client.get_xtdata_version()
-            st.metric("xtquant 版本", xtdata_ver)
+            provider = getattr(client, "provider_name", "QMT Bridge")
+            st.metric("行情适配器", provider)
         with c3:
             status = client.get_connection_status()
             connected = status.get("connected", False) if isinstance(status, dict) else False

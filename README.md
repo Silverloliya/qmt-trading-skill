@@ -124,6 +124,14 @@ calendar → watchlist / sector-rank
 | **主力机（Skills）** | 安装本仓库 `pip install -e .`；[Cursor](https://cursor.com) 或 Claude Code；与 Windows **同一局域网** |
 | **网络** | 防火墙放行 Bridge 端口（默认 `8000`，常用 `8080`） |
 
+建议在虚拟环境中安装，避免 Ubuntu/ROS 自带的旧版 `pip`、`packaging` 干扰 Python 的隔离构建：
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate        # Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+```
+
 ### 第一步：安装与配置（Windows）
 
 ```bash
@@ -202,7 +210,11 @@ Windows 终端中文乱码：`chcp 65001` 或 `$env:PYTHONIOENCODING='utf-8'`。
 
 ### 可选：仪表盘与 Python 客户端
 
-- **Streamlit 仪表盘**：`pip install -e ".[dashboard]" && streamlit run dashboard/app.py`（连接 Bridge 做可视化，非 Skill 入口）。
+- **Ubuntu 本机行情仪表盘（只读）**：无需启动 QMT Bridge，执行
+  `pip install -e ".[dashboard]" && streamlit run dashboard/app.py`，侧边栏保持“Ubuntu 本机行情（只读）”即可查看指数、自选股和 K 线。
+- **自动盯盘扫描器（只读）**：另开终端执行
+  `qmt-scanner --config config/market_scanner.json`，每 60 秒按成交额、涨跌幅、MA20、量比和 20 日突破过滤股票，并把结果写入 `data/market_scanner.db`；GUI 的“股票扫描器”页面读取结果。
+- **QMT Bridge 仪表盘**：在侧边栏切换到“QMT Bridge”，连接已运行的 Bridge 服务。
 - **`QMTClient`**：零依赖 HTTP 客户端，适合自写策略代码直连 Bridge；示例见 [快速开始 · Python 客户端](docs/getting-started.md#python-客户端用法)。
 
 ---
